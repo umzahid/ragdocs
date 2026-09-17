@@ -720,6 +720,7 @@ import asyncio
 import os
 
 import pandas as pd
+from dotenv import load_dotenv
 from openai import AsyncOpenAI
 from ragas.llms import llm_factory
 from ragas.metrics.collections import ContextPrecisionWithoutReference, Faithfulness
@@ -727,6 +728,8 @@ from ragas.metrics.collections import ContextPrecisionWithoutReference, Faithful
 from evals.dataset import QUESTIONS
 from rag import chunk, embeddings, ingest, store
 from rag.chat import ask
+
+load_dotenv()
 
 SAMPLE_DOC_PATH = "sample_docs/sample.md"
 EVAL_LLM_MODEL = "gpt-4o-mini"
