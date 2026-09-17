@@ -61,12 +61,12 @@ ragdocs/
 - Consumes: nothing (first task)
 - Produces: an activatable Python 3.11 venv with all dependencies importable; `rag` and `evals` as empty packages later tasks fill in
 
-- [ ] **Step 1: Check for Python 3.11**
+- [x] **Step 1: Check for Python 3.11**
 
 Run: `python3.11 --version`
 Expected: prints `Python 3.11.x`. If missing on macOS: `brew install python@3.11`, then re-run the check.
 
-- [ ] **Step 2: Create the venv**
+- [x] **Step 2: Create the venv**
 
 Run:
 ```bash
@@ -75,7 +75,7 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 ```
 
-- [ ] **Step 3: Write `requirements.txt`**
+- [x] **Step 3: Write `requirements.txt`**
 
 ```
 streamlit>=1.38,<2
@@ -89,13 +89,13 @@ python-dotenv>=1.0,<2
 pandas>=2.0,<3
 ```
 
-- [ ] **Step 4: Write `.env.example`**
+- [x] **Step 4: Write `.env.example`**
 
 ```
 OPENAI_API_KEY=your-openai-api-key-here
 ```
 
-- [ ] **Step 5: Write `.gitignore`**
+- [x] **Step 5: Write `.gitignore`**
 
 ```
 .venv/
@@ -108,7 +108,7 @@ chroma_db/
 evals/logs/
 ```
 
-- [ ] **Step 6: Write `.streamlit/config.toml`**
+- [x] **Step 6: Write `.streamlit/config.toml`**
 
 ```toml
 [theme]
@@ -122,14 +122,14 @@ font = "monospace"
 
 This encodes the approved design system's "Developer Tool / IDE" dark palette. Streamlit's `theme.font` only accepts `"sans serif"`, `"serif"`, or `"monospace"` as of the pinned version — `"monospace"` is the closest match to the design's JetBrains-Mono-flavored dev-tool mood without guessing at unverified custom-font-loading APIs.
 
-- [ ] **Step 7: Create empty package files**
+- [x] **Step 7: Create empty package files**
 
 ```bash
 mkdir -p rag evals sample_docs
 touch rag/__init__.py evals/__init__.py
 ```
 
-- [ ] **Step 8: Install dependencies and verify imports**
+- [x] **Step 8: Install dependencies and verify imports**
 
 Run:
 ```bash
@@ -138,7 +138,7 @@ python -c "import streamlit, openai, chromadb, pypdf, langchain_text_splitters, 
 ```
 Expected: prints `ok` with no `ModuleNotFoundError` (this specifically catches the known `ragas`/`langchain-community` import bug preemptively).
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add requirements.txt .env.example .gitignore .streamlit/config.toml rag/__init__.py evals/__init__.py
@@ -156,7 +156,7 @@ git commit -m "Scaffold ragdocs project: deps, env template, theme config"
 - Consumes: nothing (raw filename + bytes, provided by the Streamlit uploader in Task 7)
 - Produces: `IngestedDocument(source: str, text: str)` dataclass, `UnsupportedFileType(Exception)`, `SUPPORTED_EXTENSIONS: set[str]`, `load_document(filename: str, file_bytes: bytes) -> IngestedDocument`
 
-- [ ] **Step 1: Write `rag/ingest.py`**
+- [x] **Step 1: Write `rag/ingest.py`**
 
 ```python
 import io
@@ -194,7 +194,7 @@ def _extract_pdf_text(file_bytes: bytes) -> str:
     return "\n".join(page.extract_text() or "" for page in reader.pages)
 ```
 
-- [ ] **Step 2: Write and run a verification script**
+- [x] **Step 2: Write and run a verification script**
 
 Run:
 ```bash
@@ -216,7 +216,7 @@ print('ingest ok')
 ```
 Expected: prints `ingest ok`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add rag/ingest.py
@@ -234,7 +234,7 @@ git commit -m "Add document ingestion for PDF, Markdown, and text files"
 - Consumes: `IngestedDocument.text` (str) from Task 2
 - Produces: `CHUNK_SIZE`, `CHUNK_OVERLAP`, `chunk_text(text: str) -> list[str]`
 
-- [ ] **Step 1: Write `rag/chunk.py`**
+- [x] **Step 1: Write `rag/chunk.py`**
 
 ```python
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -248,7 +248,7 @@ def chunk_text(text: str) -> list[str]:
     return splitter.split_text(text)
 ```
 
-- [ ] **Step 2: Write and run a verification script**
+- [x] **Step 2: Write and run a verification script**
 
 Run:
 ```bash
@@ -263,7 +263,7 @@ print(f'chunk ok: {len(chunks)} chunks')
 ```
 Expected: prints `chunk ok: N chunks` with N > 1.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add rag/chunk.py
@@ -281,7 +281,7 @@ git commit -m "Add text chunking with overlap"
 - Consumes: `OPENAI_API_KEY` from environment
 - Produces: `EMBEDDING_MODEL`, `embed_texts(texts: list[str]) -> list[list[float]]`
 
-- [ ] **Step 1: Write `rag/embeddings.py`**
+- [x] **Step 1: Write `rag/embeddings.py`**
 
 ```python
 import os
@@ -299,7 +299,7 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
     return [item.embedding for item in response.data]
 ```
 
-- [ ] **Step 2: Populate `.env` and verify with a real API call**
+- [x] **Step 2: Populate `.env` and verify with a real API call**
 
 Tell the human to run (do not do this yourself — `.env*` files are off-limits to direct read/write):
 ```bash
@@ -322,7 +322,7 @@ print('embeddings ok')
 ```
 Expected: prints `embeddings ok`. If it fails with an auth error, confirm `.env` has a real `OPENAI_API_KEY`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add rag/embeddings.py
@@ -340,7 +340,7 @@ git commit -m "Add OpenAI embeddings wrapper"
 - Consumes: `chunks: list[str]` (Task 3), `vectors: list[list[float]]` (Task 4)
 - Produces: `PERSIST_DIR`, `COLLECTION_NAME`, `get_collection(reset: bool = False)`, `add_chunks(collection, source: str, chunks: list[str], vectors: list[list[float]]) -> None`, `query(collection, query_embedding: list[float], top_k: int = 4) -> list[dict]` where each result dict has keys `text`, `source`, `chunk_index`
 
-- [ ] **Step 1: Write `rag/store.py`**
+- [x] **Step 1: Write `rag/store.py`**
 
 ```python
 import chromadb
@@ -375,7 +375,7 @@ def query(collection, query_embedding: list[float], top_k: int = 4) -> list[dict
 
 `reset=True` deletes and recreates the collection before adding new chunks — this is a single-user demo tool, so re-processing documents replaces the index rather than accumulating duplicate chunks across runs.
 
-- [ ] **Step 2: Write and run a verification script**
+- [x] **Step 2: Write and run a verification script**
 
 This uses fake 3-dimensional vectors (no OpenAI call needed — ChromaDB doesn't validate embeddings against any external model, only that dimensions are consistent within a collection):
 
@@ -396,7 +396,7 @@ print('store ok')
 ```
 Expected: prints `store ok`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add rag/store.py
@@ -414,7 +414,7 @@ git commit -m "Add ChromaDB persistent vector store wrapper"
 - Consumes: `store.query()` (Task 5), `embeddings.embed_texts()` (Task 4)
 - Produces: `RagError(Exception)`, `CHAT_MODEL`, `TOP_K`, `SYSTEM_PROMPT`, `ask(collection, question: str) -> dict` returning `{"answer": str, "sources": list[dict]}`
 
-- [ ] **Step 1: Write `rag/chat.py`**
+- [x] **Step 1: Write `rag/chat.py`**
 
 ```python
 import os
@@ -457,7 +457,7 @@ def ask(collection, question: str) -> dict:
     return {"answer": answer, "sources": matches}
 ```
 
-- [ ] **Step 2: Write and run a verification script (requires a real `OPENAI_API_KEY` in `.env`)**
+- [x] **Step 2: Write and run a verification script (requires a real `OPENAI_API_KEY` in `.env`)**
 
 ```bash
 python -c "
@@ -479,7 +479,7 @@ print('chat ok:', result['answer'])
 ```
 Expected: prints `chat ok: ...` with an answer mentioning blue.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add rag/chat.py
@@ -499,7 +499,7 @@ git commit -m "Add retrieval-augmented chat with source citations"
 
 This implements the approved human-centered design: an explicit per-file processing checklist (✅/❌ with reason) instead of silent waiting, a chat input disabled until documents are processed, and an expandable "Sources" section on every answer.
 
-- [ ] **Step 1: Write `app.py`**
+- [x] **Step 1: Write `app.py`**
 
 ```python
 import streamlit as st
@@ -596,7 +596,7 @@ if question:
                 st.session_state.messages.append({"role": "assistant", "content": error_message, "sources": []})
 ```
 
-- [ ] **Step 2: Run it manually and verify the golden path**
+- [x] **Step 2: Run it manually and verify the golden path**
 
 Run:
 ```bash
@@ -604,11 +604,11 @@ streamlit run app.py
 ```
 In the browser: upload a small `.md`/`.txt` file, click "Process documents", confirm a ✅ line with a chunk count appears, ask a question you know the answer to from that file's content, confirm an answer appears with an expandable "Sources" section showing the right filename.
 
-- [ ] **Step 3: Verify the failure/empty-state paths**
+- [x] **Step 3: Verify the failure/empty-state paths**
 
 With the browser still open: try uploading a `.png` file — confirm it shows ❌ with "Unsupported file type". Restart the app (fresh session) without uploading anything — confirm the chat input is disabled and the info banner is shown.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app.py
@@ -627,7 +627,7 @@ git commit -m "Add Streamlit chat UI with source citations and error states"
 - Consumes: nothing
 - Produces: `QUESTIONS: list[dict]` (each with `question` and `grading_notes` keys), consumed by Task 9
 
-- [ ] **Step 1: Write `sample_docs/sample.md`**
+- [x] **Step 1: Write `sample_docs/sample.md`**
 
 ```markdown
 # About ragdocs
@@ -656,7 +656,7 @@ ragdocs currently supports PDF (`.pdf`), Markdown (`.md`), and plain text
 (`.txt`) files.
 ```
 
-- [ ] **Step 2: Write `evals/dataset.py`**
+- [x] **Step 2: Write `evals/dataset.py`**
 
 ```python
 QUESTIONS = [
@@ -685,7 +685,7 @@ QUESTIONS = [
 
 The last question is deliberately unanswerable from `sample.md`, so the eval report in Task 9 shows a realistic mixed result (mirrors the pass/fail teaching pattern already used in `~/projects/ragas`), not a flat 100%.
 
-- [ ] **Step 3: Verify the dataset loads**
+- [x] **Step 3: Verify the dataset loads**
 
 Run:
 ```bash
@@ -693,7 +693,7 @@ python -c "from evals.dataset import QUESTIONS; assert len(QUESTIONS) == 5; prin
 ```
 Expected: prints `dataset ok`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add sample_docs/sample.md evals/dataset.py
@@ -713,7 +713,7 @@ git commit -m "Add sample document and eval question set"
 
 This mirrors the exact working Ragas API pattern already verified in `~/projects/ragas/evals.py` (`llm_factory`, `ragas.metrics.collections.Faithfulness`/`ContextPrecisionWithoutReference`, async `.ascore(...)`) — reuse that pattern rather than guessing at the library surface, since Ragas' API has changed across versions and that file is a confirmed-working reference against the version pinned in `requirements.txt`.
 
-- [ ] **Step 1: Write `evals/evals.py`**
+- [x] **Step 1: Write `evals/evals.py`**
 
 ```python
 import asyncio
@@ -793,7 +793,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-- [ ] **Step 2: Run it for real and verify a mixed result**
+- [x] **Step 2: Run it for real and verify a mixed result**
 
 Run from the project root (must use `-m` so `rag`/`evals` resolve as packages):
 ```bash
@@ -801,7 +801,7 @@ python -m evals.evals
 ```
 Expected: a printed table of 5 rows with `faithfulness`/`context_precision` scores, and the "capital of France" row scoring near 0 on both metrics while the other four score high — confirming the eval actually distinguishes grounded from ungrounded answers rather than returning a flat score. If any import fails with a `langchain_community`-related `ModuleNotFoundError`, re-check the `langchain-community<0.4` pin from Task 1.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add evals/evals.py
@@ -819,7 +819,7 @@ git commit -m "Add Ragas eval script scoring faithfulness and context precision"
 - Consumes: nothing (documentation only)
 - Produces: nothing (terminal task)
 
-- [ ] **Step 1: Write `README.md`**
+- [x] **Step 1: Write `README.md`**
 
 ```markdown
 # ragdocs
@@ -872,7 +872,7 @@ Streamlit, OpenAI (`text-embedding-3-small` + `gpt-4o-mini`), ChromaDB,
 `pypdf`, `langchain-text-splitters`, Ragas.
 ```
 
-- [ ] **Step 2: Commit**
+- [x] **Step 2: Commit**
 
 ```bash
 git add README.md
