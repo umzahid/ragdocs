@@ -1,0 +1,9 @@
+streamlit>=1.38,<2
+openai>=1.40,<2
+chromadb>=0.5,<1
+pypdf>=4.0,<5
+langchain-text-splitters>=0.3,<0.4
+ragas[all]>=0.3.0,<0.5
+langchain-community<0.4
+python-dotenv>=1.0,<2
+pandas>=2.0,<3
