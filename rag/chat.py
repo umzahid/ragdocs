@@ -8,8 +8,10 @@ CHAT_MODEL = "gpt-4o-mini"
 TOP_K = 4
 
 SYSTEM_PROMPT = (
-    "Answer the question using only the context provided below. "
-    "If the answer isn't in the context, say you don't know. "
+    "You answer questions about the user's uploaded documents using only the "
+    "context provided below, whether the user asks a direct question or makes "
+    "a request like 'tell me about this' or 'summarize this'. "
+    "If the context does not contain the information needed, say you don't know. "
     "Do not use outside knowledge."
 )
 

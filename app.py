@@ -1,3 +1,5 @@
+import random
+
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -6,6 +8,24 @@ from rag import chat, chunk, embeddings, ingest, store
 load_dotenv()
 
 st.set_page_config(page_title="ragdocs", page_icon="📄", layout="wide")
+
+PROCESSING_TIPS = [
+    "Chunking your document into bite-sized pieces of wisdom...",
+    "Politely asking the vector database to remember this...",
+    "Converting your words into a very long list of numbers...",
+    "Teaching the embeddings model your document's vibe...",
+    "Filing chunks away for later retrieval...",
+    "Measuring your document in 800-character increments...",
+]
+
+THINKING_TIPS = [
+    "Consulting the embeddings oracle...",
+    "Retrieving the 4 most relevant thoughts...",
+    "Convincing the LLM not to make things up...",
+    "Double-checking sources so we don't hallucinate...",
+    "Grounding the answer in reality, no vibes-based answers here...",
+    "Politely interrogating gpt-4o-mini...",
+]
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -35,7 +55,7 @@ with st.sidebar:
     if st.button("Process documents", disabled=not uploaded_files):
         collection = store.get_collection(reset=True)
         st.session_state.file_status = []
-        with st.spinner("Processing documents..."):
+        with st.spinner(random.choice(PROCESSING_TIPS)):
             for uploaded_file in uploaded_files:
                 try:
                     document = ingest.load_document(uploaded_file.name, uploaded_file.getvalue())
@@ -77,7 +97,7 @@ if question:
 
     collection = store.get_collection()
     with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
+        with st.spinner(random.choice(THINKING_TIPS)):
             try:
                 result = chat.ask(collection, question)
                 st.write(result["answer"])
